@@ -1,0 +1,150 @@
+﻿@model IEnumerable<AppWithDapper.Models.Products>
+
+@{
+    ViewBag.Title = "Products";
+}
+@{
+
+    var message = TempData["Message"] as string;
+
+    var successOrFailure = TempData["SuccessOrFailure"] as string;
+
+    var messageType = TempData["MessageType"] as string;
+}
+
+@if (!string.IsNullOrEmpty(message) && messageType != "SuccessOrFailure" && messageType != null)
+{
+    <div class="alert @(messageType == "success" ? "alert-success" : "alert-danger")" role="alert">
+        @message
+    </div>
+}
+    
+else if (!string.IsNullOrEmpty(successOrFailure) && messageType != null)
+{
+    <div class="alert alert-info" role="alert">
+        @successOrFailure
+    </div>
+}
+else if(message != null)
+{
+    <div class="alert alert-success"  role="alert">
+        @message
+    </div>
+}
+<a asp-action="Create" asp-controller="Products" class="btn btn-primary btn-sm mt-2">Add New Product</a>
+<a href="@Url.Action("ExportToExcel", "Products")" class="btn btn-success exportbtn mt-2">Export Excel</a>   
+<a href="@Url.Action("ExportToAllExcel", "Products")" class="btn btn-success mt-2">Export All Data</a>   
+<a href="@Url.Action("ExportCustomerReview", "Products")" class="btn btn-success mt-2">Customer Review Report</a>   
+<button type="button" class="btn btn-primary mt-2" data-bs-toggle="modal" data-bs-target="#importModal">
+    Import Products With Excel
+</button>
+<div class="modal fade" id="importModal" tabindex="-1" aria-labelledby="importModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="importModalLabel">Upload Excel File</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form asp-action="ImportFromExcel" method="post" enctype="multipart/form-data">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="fileUpload" class="form-label">Choose file to upload</label>
+                        <input type="file" class="form-control" id="fileUpload" name="file" accept=".xlsx">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="submit" class="btn btn-primary">Submit</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<h2 class="mt-2">Products</h2>
+<div id="loader" style="display: none; text-align: center;">
+    <img src="/loading-7528_256.gif" alt="Loading Products..." style="width: 50px; height: 50px;" />
+</div>
+<table id="productsTable" class="table table-striped table-hover table-responsive cell-border mt-7">
+    <thead>
+        <tr>
+            <th>Product Name</th>
+            <th>Brand</th>
+            <th>Category</th>
+            <th>Price</th>
+            <th>Description</th>
+            <th>ProductLable</th>
+            <th>Action</th>
+        </tr>
+    </thead>
+</table>
+
+@* modal *@
+<div id="imageModal" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="imageModalLabel" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="imageModalLabel">Product Image</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body text-center">
+                <img id="modalImage" src="" alt="Product Image" style="max-width: 100%; max-height: 500px;" />
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+
+@section scripts {
+    <script>
+        $(document).ready(function () {
+            $('#productsTable').DataTable({
+                paging: true,
+                searching: true,
+                ordering: true,
+                info: true,
+                pageLength: 10,
+                lengthMenu: [[10, 25, 50, 100, -1], [10, 25, 50, 100, "All"]],
+                ajax: {
+                    url: '@Url.Action("GetProducts", "Products")',
+                    type: 'GET',
+                    dataSrc: 'data',
+                    beforeSend: function () {
+                        $('#loader').show();
+                    },
+                    complete: function () {
+                        $('#loader').hide();
+                    }
+                },
+                columns: [
+                    {
+                        data: 'productName', render: function (data, type, row) {
+                            return `<a href="#" class="product-name" data-bs-toggle="modal" data-bs-target="#imageModal" data-image="${row.filePath || '/images/default-product.jpg'}">${data}</a>`;
+                        }
+                    },
+                    { data: 'brand' },
+                    { data: 'category' },
+                    { data: 'price', render: $.fn.dataTable.render.number(',', '.', 2, '$') },
+                    { data: 'description' },
+                    { data: 'productLable' },
+                    {
+                        data: 'productId', render: function (data, type, row) {
+                            return `
+                                        <a href="/Products/Edit/${data}" class="btn btn-primary btn-sm">Edit</a>
+                                        <a href="/Products/Delete/${data}" class="btn btn-danger btn-sm" onclick="return confirm('Are you sure you want to delete this product?');">Delete</a>`;
+                        }
+                    }
+                ]
+            });
+
+
+            $(document).on('click', '.product-name', function () {
+                var imageUrl = $(this).data('image');
+                $('#modalImage').attr('src', imageUrl);
+            });
+            
+        });
+    </script>
+}

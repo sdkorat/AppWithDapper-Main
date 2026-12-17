@@ -1,0 +1,85 @@
+﻿@model IEnumerable<Customization>
+
+@foreach (var custom in Model)
+{
+    <div id="autoCarousel" class="carousel slide mt-5 shadow-lg rounded" data-bs-ride="carousel">
+        <div class="carousel-inner">
+            <div class="carousel-item active">
+                <img src="@custom.Carousel1" class="d-block w-100 custom-carousel-img" alt="Slide 1">
+                <div class="carousel-caption">
+                </div>
+            </div>
+            <div class="carousel-item">
+                <img src="@custom.Carousel2" class="d-block w-100 custom-carousel-img" alt="Slide 2">
+                <div class="carousel-caption">
+                </div>
+            </div>
+            <div class="carousel-item">
+                <img src="@custom.Carousel3" class="d-block w-100 custom-carousel-img" alt="Slide 3">
+                <div class="carousel-caption">
+                </div>
+            </div>
+        </div>
+
+        <button class="carousel-control-prev" type="button" data-bs-target="#autoCarousel" data-bs-slide="prev">
+            <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+            <span class="visually-hidden">Previous</span>
+        </button>
+        <button class="carousel-control-next" type="button" data-bs-target="#autoCarousel" data-bs-slide="next">
+            <span class="carousel-control-next-icon" aria-hidden="true"></span>
+            <span class="visually-hidden">Next</span>
+        </button>
+    </div>
+    @if (User.Identity.IsAuthenticated)
+    {
+        <a href="/ProductList/Index" class="text-center Linkformain">Go To ProductList Page</a>
+    }
+    else
+    {
+        <a href="/Auth/Login" class="text-center Linkformain">Go To ProductList Page</a>
+    }
+
+    <div class="container mt-5">
+        <h2 class="text-center mb-4" style="font-family: 'Arial', sans-serif; font-size: 2rem; color: #ff7800;">🎥 Featured Videos</h2>
+        <div class="row">
+            <div class="col-md-4 mb-3">
+                <div class="ratio ratio-16x9">
+                    <iframe src="@custom.Youtube1" title="YouTube video" allow="autoplay; fullscreen" allowfullscreen></iframe>
+                </div>
+            </div>
+            <div class="col-md-4 mb-3">
+                <div class="ratio ratio-16x9">
+                    <iframe src="@custom.Youtube2" title="YouTube video" allow="autoplay; fullscreen" allowfullscreen></iframe>
+                </div>
+            </div>
+            <div class="col-md-4 mb-3">
+                <div class="ratio ratio-16x9">
+                    <iframe src="@custom.Youtube3" title="YouTube video" allow="autoplay; fullscreen" allowfullscreen></iframe>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="container mt-5">
+        <h2 class="text-center mb-4" style="font-family: 'Arial', sans-serif; font-size: 2rem; color: #ff7800;">💬 Customer Testimonials</h2>
+        <div class="row">
+            <div class="col-md-4 mb-3">
+                <div class="testimonial-item">
+                    <p>"This is the best service I have ever used! Highly recommend it to everyone!"</p>
+                    <p><strong>- Radit Bonson</strong></p>
+                </div>
+            </div>
+            <div class="col-md-4 mb-3">
+                <div class="testimonial-item">
+                    <p>"Fantastic experience! The customer support was amazing."</p>
+                    <p><strong>- Jane Smith</strong></p>
+                </div>
+            </div>
+            <div class="col-md-4 mb-3">
+                <div class="testimonial-item">
+                    <p>"A truly game-changing product. Worth every penny!"</p>
+                    <p><strong>- Alex Johnson</strong></p>
+                </div>
+            </div>
+        </div>
+    </div>
+}

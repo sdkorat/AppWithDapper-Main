@@ -1,0 +1,64 @@
+﻿@using AppWithDapper.ViewModel
+@model List<MovieViewModel>
+
+@{
+    ViewData["Title"] = "Movies";
+}
+
+<h2>MovieList</h2>
+
+<div id="loader" style="display: none; text-align: center; margin: 20px;">
+    <img src="/loading-7528_256.gif" alt="Loading..." style="width: 50px; height: 50px;" />
+</div>
+
+<table id="moviesTable" class="display">
+    <tbody>
+    </tbody>
+</table>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            $('#loader').show();
+
+            $.ajax({
+                url: 'https://localhost:7015/api/movie',
+                type: 'GET',
+                success: function (response) {
+                    console.log(response);
+
+                    var movies = response;
+
+                    var table = $('#moviesTable').DataTable({
+                        columns: [
+                            { title: "Poster" },
+                            { title: "Title" },
+                            { title: "Release Date" },
+                            { title: "Popularity" },
+                            { title: "Overview" },
+                        ],
+                        data: movies.map(function (movie) {
+                            var moviePosterUrl = movie.posterPath ? 'https://image.tmdb.org/t/p/w92' + movie.posterPath : '/images/default-product.jpg';
+                            var releaseDate = new Date(movie.releaseDate).toLocaleDateString();
+
+                            return [
+                                '<img src="' + moviePosterUrl + '" alt="Poster" width="125" height="200">',
+                                movie.title,
+                                releaseDate,
+                                movie.popularity,
+                                movie.overView
+                            ];
+                        })
+                    });
+
+                    $('#loader').hide();
+                },
+                error: function () {
+                    alert("Error fetching data!");
+
+                    $('#loader').hide();
+                }
+            });
+        });
+    </script>
+}

@@ -1,0 +1,22 @@
+﻿
+@{
+	var invoicePath = ViewData["InvoicePath"] as string;
+}
+
+<h2>Payment Successful</h2>
+
+<p>Your payment was successful! You can download your invoice below:</p>
+
+@if (!string.IsNullOrEmpty(invoicePath))
+{
+	<a href="@Url.Content("~/invoices/" + System.IO.Path.GetFileName(invoicePath))" download>Download Invoice</a>
+}
+else
+{
+	<p>Invoice generation failed.</p>
+}
+@section scripts {
+	<script>
+		localStorage.clear();
+	</script>
+}

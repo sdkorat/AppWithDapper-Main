@@ -1,0 +1,238 @@
+html {
+  font-size: 14px;
+}
+
+@media (min-width: 768px) {
+  html {
+    font-size: 16px;
+  }
+}
+
+html {
+  position: relative;
+  min-height: 100%;
+}
+
+body {
+  margin-bottom: 150px;
+}
+body {
+    display: flex;
+    min-height: 100vh;
+    flex-direction: column;
+    background: linear-gradient(to bottom right, #f3f4f7, #e0e0e0);
+}
+
+.sidebar {
+    position: fixed;
+    top: 14px;
+    left: 0;
+    width: 250px;
+    height: 100%;
+    background-color: #343a40;
+    padding-top: 20px;
+    color: #fff;
+}
+
+    .sidebar a {
+        color: #fff !important;
+        padding: 10px 15px;
+        text-decoration: none;
+        display: block;
+    }
+
+        .sidebar a:hover {
+            background-color: #575757;
+        }
+.fixedHeader {
+    top: 15px;
+}
+.content {
+    margin-left: 250px;
+    padding: 20px;
+    flex: 1;
+}
+
+.footer {
+    background-color: #343a40;
+    color: #fff;
+    text-align: center;
+    padding: 10px;
+    position: fixed;
+    bottom: 0;
+    width: 100%;
+}
+
+.navbar {
+    z-index: 1000;
+}
+
+.product-name {
+    color: darkblue; 
+    text-decoration: underline; 
+    cursor: pointer; 
+}
+
+    .product-name:hover {
+        color: #0056b3; 
+        text-decoration: none; 
+    }
+.exportbtn {
+    margin-left: 900px;
+}
+.importbtn {
+    width: 30%;
+}
+.card {
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    border-radius: 10px;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.card-title {
+    font-size: 1.1rem;
+    font-weight: 500;
+}
+
+.card-text {
+    color: #555;
+    font-size: 1rem;
+}
+
+    .card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    }
+
+#clearTheCart {
+    margin-left: 10px;
+}
+.cartbtn {
+    margin-left: -60px;
+}
+.searchInListing {
+    margin-left: 1000px;
+}
+/*.pagination-container {
+    position: fixed; 
+    bottom: 20px; 
+    left: 50%; 
+    transform: translateX(-50%); 
+    z-index: 10; 
+    width: 100%; 
+    background-color: #f8f9fa;
+    padding: 10px 0; 
+    box-shadow: 0px -2px 5px rgba(0, 0, 0, 0.1);
+}*/
+.header-container {
+    position: fixed; 
+    top: 0; 
+    left: 0; 
+    width: 100%; 
+    z-index: 1000; 
+    background-color: #ffffff; 
+}
+
+body {
+    padding-top: 100px;
+}
+.ready-to-sell-label {
+    position: absolute;
+    top: 0px;
+    left: 0px;
+    background-color: #0c0c0c;
+    color: white !important;
+    font-size: 0.85rem;
+    font-weight: bold;
+    padding: 9px 5px;
+    border-radius: 0.25rem;
+    box-shadow: 0px 2px 4px rgba(0, 0, 0, 0.2);
+    z-index: 10;
+    text-transform: uppercase;
+}
+.titleProduct {
+    color: #4b3503;
+    font-weight: 600;
+    font-size: 22px;
+    text-transform: uppercase;
+    margin: 22px;
+}
+.Linkformain {
+    color: #4b3503;
+    font-weight: 600;
+    font-size: 22px;
+    text-transform: uppercase;
+    margin: 650px;
+}
+.custom-carousel-img {
+    height: 500px;
+    object-fit: none;
+}
+
+
+/*.carousel-caption {
+    background: rgba(0, 0, 0, 0.5); 
+}
+*/
+.carousel .carousel-control-prev-icon,
+.carousel .carousel-control-next-icon {
+    filter: invert(100%); 
+}
+#autoCarousel {
+    top: -55px;
+}
+#chatbox {
+    display: none; 
+    position: fixed;
+    bottom: 100px;
+    right: 20px;
+    width: 300px;
+    height: 400px;
+    background-color: white;
+    border: 1px solid #ccc;
+    padding: 10px;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
+}
+
+#messages {
+    overflow-y: auto;
+    height: 300px;
+    margin-bottom: 10px;
+}
+
+#userInput {
+    width: 74%;
+    padding: 10px;
+}
+
+#sendButton {
+    padding: 10px;
+}
+.loginLogout {
+    margin-left: 1567px;
+}
+.userInLayout {
+    line-height: 2.2;
+}
+.active {
+    color: #0c0c0c !important;
+}
+#viewSummaryReport {
+    margin-left: 1350px;
+}
+.toast-container {
+    z-index: 1050; 
+}
+
+.toast {
+    background-color: #f8f9fa;
+    border: 1px solid #ddd; 
+}
+
+.toast-header {
+    background-color: #ff6a00;
+    color: white;
+}
+.acticeLogo {
+    margin-top: -15px;
+}

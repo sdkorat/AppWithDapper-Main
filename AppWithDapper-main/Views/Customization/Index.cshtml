@@ -1,0 +1,140 @@
+﻿@model IEnumerable<Customization>
+
+@{
+    ViewData["Title"] = "Manage Customizations";
+}
+
+<h2>Manage Customization Files</h2>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>Carousel1</th>
+            <th>Carousel2</th>
+            <th>Carousel3</th>
+        </tr>
+        <tr>
+            <th>Youtube1</th>
+            <th>Youtube2</th>
+            <th>Youtube3</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>
+                    @if (!string.IsNullOrEmpty(item.Carousel1))
+                    {
+                        <img src="@item.Carousel1" width="100" />
+                    }
+                    else
+                    {
+                        <span>No File</span>
+                    }
+                    <form asp-action="UpdateFile" method="post" enctype="multipart/form-data">
+                        <input type="hidden" name="id" value="@item.Id" />
+                        <input type="hidden" name="fileType" value="Carousel1" />
+                        <input type="file" name="file" />
+                        <button type="submit" class="btn btn-primary">Save</button>
+                    </form>
+                </td>
+                <td>
+                    @if (!string.IsNullOrEmpty(item.Carousel2))
+                    {
+                        <img src="@item.Carousel2" width="100" />
+                    }
+                    else
+                    {
+                        <span>No File</span>
+                    }
+                    <form asp-action="UpdateFile" method="post" enctype="multipart/form-data">
+                        <input type="hidden" name="id" value="@item.Id" />
+                        <input type="hidden" name="fileType" value="Carousel2" />
+                        <input type="file" name="file" />
+                        <button type="submit" class="btn btn-primary">Save</button>
+                    </form>
+                </td>
+                <td>
+                    @if (!string.IsNullOrEmpty(item.Carousel3))
+                    {
+                        <img src="@item.Carousel3" width="100" />
+                    }
+                    else
+                    {
+                        <span>No File</span>
+                    }
+                    <form asp-action="UpdateFile" method="post" enctype="multipart/form-data">
+                        <input type="hidden" name="id" value="@item.Id" />
+                        <input type="hidden" name="fileType" value="Carousel3" />
+                        <input type="file" name="file" />
+                        <button type="submit" class="btn btn-primary">Save</button>
+                    </form>
+                </td>
+               @*  <td>
+                    <form asp-action="Edit" method="post">
+                        <input type="hidden" name="id" value="@item.Id" />
+                        <button type="submit" class="btn btn-warning">Edit</button>
+                    </form>
+                </td>
+                <td>
+                    <form asp-action="Delete" method="post">
+                        <input type="hidden" name="id" value="@item.Id" />
+                        <button type="submit" class="btn btn-danger">Delete</button>
+                    </form>
+                </td> *@
+            </tr>
+            <tr>
+                <td>
+                    @if (!string.IsNullOrEmpty(item.Youtube1))
+                    {
+                        <iframe src="@item.Youtube1" title="YouTube video" allowfullscreen></iframe>
+                    }
+                    else
+                    {
+                        <span>No File</span>
+                    }
+                    <form asp-action="UpdateFile" method="post">
+                        <input type="hidden" name="id" value="@item.Id" />
+                        <input type="hidden" name="fileType" value="Youtube1" />
+                        <input type="text" name="text" />
+                        <button type="submit" class="btn btn-primary">Save</button>
+                    </form>
+                </td>
+                <td>
+                    @if (!string.IsNullOrEmpty(item.Youtube2))
+                    {
+                        <iframe src="@item.Youtube2" title="YouTube video"  allowfullscreen></iframe>
+                    }
+                    else
+                    {
+                        <span>No File</span>
+                    }
+                    <form asp-action="UpdateFile" method="post">
+                        <input type="hidden" name="id" value="@item.Id" />
+                        <input type="hidden" name="fileType" value="Youtube2" />
+                        <input type="text" name="text" />
+                        <button type="submit" class="btn btn-primary">Save</button>
+                    </form>
+                </td>
+                <td>
+                    @if (!string.IsNullOrEmpty(item.Youtube3))
+                    {
+                        <iframe src="@item.Youtube3" title="YouTube video"  allowfullscreen></iframe>
+                    }
+                    else
+                    {
+                        <span>No File</span>
+                    }
+                    <form asp-action="UpdateFile" method="post">
+                        <input type="hidden" name="id" value="@item.Id" />
+                        <input type="hidden" name="fileType" value="Youtube3" />
+                        <input type="text" name="text" />
+                        <button type="submit" class="btn btn-primary">Save</button>
+                    </form>
+                </td>
+             
+            </tr>
+        }
+    </tbody>
+</table>

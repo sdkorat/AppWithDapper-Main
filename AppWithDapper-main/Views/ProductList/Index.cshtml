@@ -1,0 +1,381 @@
+﻿@model AppWithDapper.Models.Products
+<div aria-live="polite" aria-atomic="true" class="position-relative">
+    <!-- Toast Container -->
+    <div class="toast-container position-fixed">
+        <div id="cartToast" class="toast" role="alert" aria-live="assertive" aria-atomic="true">
+            <div class="toast-header">
+                <strong class="me-auto">Cart Notification</strong>
+                <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Close"></button>
+            </div>
+            <div class="toast-body">
+                Product added to the cart!
+            </div>
+        </div>
+    </div>
+</div>
+<div class="form-group row">
+    <div class="col-sm-2">
+        <select asp-for="Category" id="categoryDropdown" class="form-control mt-2" asp-items="@(new SelectList(Html.GetEnumSelectList<ProductType>(), "Value", "Text", null))">
+            <option value="">All</option>
+        </select>
+        <span asp-validation-for="Category" class="text-danger"></span>
+    </div>
+    <div class="col-sm-2 mt-2 searchInListing">
+        <a href="@Url.Action("SavedForLater", "ProductList")" class="nav-link">
+            Saved For Later
+            <span class="badge bg-primary" id="saved-item-count">@ViewBag.SavedForLaterCount</span>
+        </a>
+        <div>
+            <input type="text" id="searchBox" class="form-control" placeholder="Search products..." />
+        </div>
+        
+    </div>
+</div>
+
+
+<div class="modal fade" id="reviewModal" tabindex="-1" aria-labelledby="reviewModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="reviewModalLabel">Submit a Review</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form asp-action="CustomerReview" asp-controller="CustomerSupport" method="post">
+                    <input type="hidden" id="ProductId" name="ProductId" value="" />
+                    <div class="mb-3">
+                        <label for="rating" class="form-label">Rating (1-5)</label>
+                        <select id="rating" name="Rating" class="form-select" required>
+                            <option value="">Select Rating</option>
+                            <option value="1">1</option>
+                            <option value="2">2</option>
+                            <option value="3">3</option>
+                            <option value="4">4</option>
+                            <option value="5">5</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="review" class="form-label">Review</label>
+                        <textarea id="review" name="Review" class="form-control" rows="3" required></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Submit</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="offerModal" tabindex="-1" role="dialog" aria-labelledby="offerModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title" id="offerModalLabel"><i class="fas fa-gift"></i> Exclusive Offer Just for You!</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="text-center">
+                    <img src="/uploads/jzxrz_1200.jpg" alt="Offer Image" class="img-fluid mb-3 rounded">
+                    <h4 class="text-success">🎉 Get 20% Off on Selective Products!</h4>
+                    <p class="text-muted">Don't miss out on our limited-time offer. Shop your favorite items and enjoy amazing discounts!</p>
+                    <ul class="list-unstyled">
+                        <li><i class="fas fa-check-circle text-success"></i> High-quality products</li>
+                        <li><i class="fas fa-check-circle text-success"></i> Fast delivery</li>
+                        <li><i class="fas fa-check-circle text-success"></i> Easy returns</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="modal-footer justify-content-center">
+                <button type="button" class="btn btn-success btn-lg" data-bs-dismiss="modal" aria-label="Close"><i class="fas fa-shopping-cart"></i> Shop Now</button>
+                <button type="button" class="btn btn-outline-secondary btn-lg" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="productListingPartial">
+    <div id="loader" style="display: none; text-align: center;">
+        <img src="/loading-7528_256.gif" alt="Loading Products..." style="width: 50px; height: 50px;" />
+    </div>
+</div>
+<div id="messageIcon" style="cursor: pointer; position: fixed; bottom: 20px; right: 20px;">
+    <img src="/images/people.png" alt="Chat" style="width: 50px; height: 50px; border-radius: 50%; object-fit: cover;" />
+</div>
+<div id="chatbox" style="display: none; position: fixed; bottom: 80px; right: 20px; width: 300px; border: 1px solid #ccc; background: white; box-shadow: 0px 0px 10px rgba(0,0,0,0.1); border-radius: 10px; overflow: hidden;">
+    <div id="messages" style="height: 250px; overflow-y: auto; padding: 10px; background: #f9f9f9;"></div>
+    <input type="text" id="userInput" placeholder="Type a message..." style="width: calc(100% - 20px); margin: 5px 10px; padding: 10px; border: 1px solid #ddd; border-radius: 5px;" />
+    <button id="sendButton" style="padding: 10px; width: 100%; border: none; background-color: #007bff; color: white; cursor: pointer;">Send</button>
+</div>
+
+@section scripts {
+    <script src="https://js.stripe.com/v3/"></script>
+    <script>
+        $(document).ready(function () {
+            loadProductListing();
+
+            function loadProductListing(page = 1) {
+                var selectedCategory = $('#categoryDropdown').val();
+                var searchQuery = $('#searchBox').val().trim();
+
+                $.ajax({
+                    url: '@Url.Action("GetProductImagesPartial", "ProductList")',
+                    type: 'GET',
+                    data: { category: selectedCategory, searchQuery: searchQuery, page: page },
+                    beforeSend: function () {
+                        $('#loader').show();
+                    },
+                    success: function (result) {
+                        $('#productListingPartial').html(result);
+                    },
+                    complete: function () {
+                        $('#loader').hide();
+                    },
+                    error: function () {
+                        alert("Failed to load the product listing page.");
+                    }
+                });
+            }
+
+            $('#categoryDropdown').on('change', function () {
+                loadProductListing();
+            });
+
+            $('#searchBox').on('input', function () {
+                loadProductListing();
+            });
+
+            $(document).on('click', '.page-button', function (e) {
+                e.preventDefault();
+                var page = $(this).data('page');
+                loadProductListing(page);
+            });
+
+            let cart = JSON.parse(localStorage.getItem("cart")) || [];
+
+            function updateCartCount() {
+                $('#cartCount').text(cart.length);
+            }
+
+            function addToCart(productId, productName, productPrice) {
+                const item = cart.find(x => x.productId === productId);
+                if (item) {
+                    item.quantity++;
+                } else {
+                    cart.push({ productId, productName, Price: productPrice, quantity: 1 });
+                }
+                localStorage.setItem("cart", JSON.stringify(cart));
+                updateCartCount();
+            }
+
+            function viewCart() {
+                let cartHtml = '<table class="table table-bordered"><thead><tr><th>Name</th><th>Price</th><th>Quantity</th><th>Total</th></tr></thead><tbody>';
+                let totalPrice = 0;
+                cart.forEach(item => {
+                    const total = item.Price * item.quantity;
+                    totalPrice += total;
+                    cartHtml += `<tr>
+                                <td>${item.productName}</td>
+                                <td>${item.Price.toFixed(2)}</td>
+                                <td>${item.quantity}</td>
+                                <td>${total.toFixed(2)}</td>
+                             </tr>`;
+                });
+                cartHtml += `</tbody><tfoot>
+                            <tr><th colspan="3">Total</th><th>${totalPrice.toFixed(2)}</th></tr>
+                         </tfoot></table>`;
+
+                cartHtml += `<form id="addressForm">
+                            <div class="form-group">
+                                <label for="fullName">Full Name</label>
+                                <input type="text" class="form-control" id="fullName" name="fullName" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="address">Address</label>
+                                <textarea class="form-control" id="address" name="address" rows="3" required></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label for="city">City</label>
+                                <input type="text" class="form-control" id="city" name="city" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="postalCode">Postal Code</label>
+                                <input type="number" class="form-control" id="postalCode" name="postalCode" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="phoneNumber">Phone Number</label>
+                                <input type="number" class="form-control" id="phoneNumber" name="phoneNumber" required>
+                            </div>
+                            <button type="submit" class="btn btn-primary mt-2">Submit Address</button>
+                        </form>`;
+
+                cartHtml += '<button class="btn btn-success mt-2" id="proceedToPayment" disabled>Proceed to Payment</button>';
+                cartHtml += '<button class="btn btn-primary mt-2" id="clearTheCart">Clear Cart</button>';
+
+                $('#cartModalBody').html(cartHtml);
+                $('#cartModal').modal('show');
+
+                $('#addressForm').on('submit', function (e) {
+                    e.preventDefault();
+
+                    const addressData = {
+                        fullName: $('#fullName').val(),
+                        address: $('#address').val(),
+                        city: $('#city').val(),
+                        postalCode: $('#postalCode').val(),
+                        phoneNumber: $('#phoneNumber').val(),
+                    };
+                    localStorage.setItem('addressData', JSON.stringify(addressData));
+
+                    $('#proceedToPayment').prop('disabled', false);
+                    alert('Address details saved successfully!');
+                });
+            }
+
+            $(document).on('click', '#proceedToPayment', function () {
+                removeCache("OrderList");
+                const storedAddressData = JSON.parse(localStorage.getItem('addressData'));
+                const payload = {
+                    cart: cart,
+                    address: storedAddressData
+                };
+
+                fetch('https://localhost:7015/api/payment/create-checkout-session', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                })
+                    .then(response => {
+                        if (!response.ok) {
+                            throw new Error(`HTTP error! Status: ${response.status}`);
+                        }
+                        return response.json();
+                    })
+                    .then(data => {
+                        console.log(data);
+                        const stripe = Stripe('pk_test_51QMkR9IwgwQNYe9WYqT1aXkXj3gr2Ant0l6i7n9eOixU0JfdcJBaic7HiNz3v4aGwDuk8Y6q4y2LtiAkJcUFQhMx003KgHntV0');
+                        stripe.redirectToCheckout({ sessionId: data.sessionId });
+                        localStorage.clear();
+                    })
+                    .catch(error => {
+                        console.error("Error during checkout:", error);
+                        alert("An error occurred during checkout. Please try again.");
+                    });
+            });
+
+            $(document).on('click', '.add-to-cart', function () {
+                const productId = $(this).data('product-id');
+                const productName = $(this).closest('.card-body').find('.card-title').text();
+                const productPrice = parseFloat($(this).data('product-price').replace(/[^0-9.-]+/g, ""));
+                addToCart(productId, productName, productPrice);
+
+                $('#cartToast .toast-body').text(`"${productName}" has been added to your cart!`);
+
+                const toast = new bootstrap.Toast(document.getElementById('cartToast'));
+                toast.show();
+            });
+
+            $('#viewCart').on('click', function () {
+                viewCart();
+            });
+            $(document).on('click', '#clearTheCart', function () {
+                localStorage.clear();
+                location.reload();
+            });
+
+            updateCartCount();
+            //for chatbot
+            document.getElementById('messageIcon').addEventListener('click', () => {
+                const chatbox = document.getElementById('chatbox');
+
+                chatbox.style.display = chatbox.style.display === 'none' ? 'block' : 'none';
+
+                const messagesDiv = document.getElementById('messages');
+                if (chatbox.style.display === 'block') {
+                    messagesDiv.innerHTML = `<div><strong>Bot:</strong> Welcome! How can I assist you today?</div>`;
+                }
+            });
+
+            document.getElementById('sendButton').addEventListener('click', async () => {
+                const userMessage = document.getElementById('userInput').value;
+                if (userMessage.trim() === '') return;
+
+                const messagesDiv = document.getElementById('messages');
+                messagesDiv.innerHTML += `<div><strong>User:</strong> ${userMessage}</div>`;
+                document.getElementById('userInput').value = '';
+
+                try {
+                    const response = await fetch('https://localhost:7015/api/Chatbot/GetResponse', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ message: userMessage })
+                    });
+
+                    if (!response.ok) {
+                        const errorDetails = await response.json();
+                        console.error('API Error:', errorDetails);
+                        messagesDiv.innerHTML += `<div><strong>Bot:</strong> Sorry, something went wrong. Please try again later.</div>`;
+                        return;
+                    }
+
+                    const data = await response.json();
+                    const botResponse = data.response;
+
+                    messagesDiv.innerHTML += `<div><strong>Bot:</strong> ${botResponse}</div>`;
+                    messagesDiv.scrollTop = messagesDiv.scrollHeight;
+                } catch (error) {
+                    console.error('Fetch error:', error);
+                    messagesDiv.innerHTML += `<div><strong>Bot:</strong> Sorry, there was an error while communicating with the server.</div>`;
+                }
+            });
+
+
+
+            async function removeCache(key) {
+                try {
+                    const response = await fetch(`/Orders/RemoveCache/${key}`, {
+                    });
+
+                    if (response.ok) {
+                        const result = await response.json();
+                        //alert(result.message); 
+                    } else {
+                        console.error('Failed to remove cache:', response.statusText);
+                    }
+                } catch (error) {
+                    console.error('Error while removing cache:', error);
+                }
+            }
+
+            if (@User.Identity.IsAuthenticated.ToString().ToLower()) {
+                setTimeout(function () {
+                    $('#offerModal').modal('show');
+                }, 20000); 
+            }
+
+            //add review modal
+            $(document).on("click", "[data-bs-target='#reviewModal']", function () {
+                const productId = $(this).data("product-id");
+                $("#ProductId").val(productId);
+            });
+
+            $(document).ready(function () {
+                $(document).on('click', '.save-for-later', function () {
+                    var productId = $(this).data('product-id');
+                    $.ajax({
+                        url: '/ProductList/SaveForLater',
+                        type: 'POST',
+                        data: { productId: productId },
+                        success: function (response) {
+                            if (response.success) {
+                                // Update the badge count with the new value from the server
+                                $('#saved-item-count').text(response.count);
+                                alert('Product saved for later!');
+                            }
+                        },
+                        error: function () {
+                            alert('Error saving product for later');
+                        }
+                    });
+                });
+            });
+        });
+    </script>
+}

@@ -1,0 +1,195 @@
+﻿@model IEnumerable<AppWithDapper.ViewModel.OrderListDetail>
+
+@{
+    ViewBag.Title = "Orders";
+}
+@{
+
+    var message = TempData["Message"] as string;
+}
+
+@if (message != null)
+{
+    <div class="alert alert-success" role="alert">
+        @message
+    </div>
+}
+@* <p>
+    <a asp-action="Create" class="btn btn-info">Create New</a>
+</p> *@
+<a href="@Url.Action("DownloadOrderReport", "Orders")" class="btn btn-success mt-2">Download Report</a>
+<button id="viewSummaryReport" class="btn btn-secondary ml-2">View Summary Report</button>
+<div class="modal fade" id="summaryReportModal" tabindex="-1" role="dialog" aria-labelledby="summaryReportLabel" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="summaryReportLabel">Order Summary Report</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div id="summaryReportContent"></div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="d-flex justify-content-between">
+    <div>
+        <select id="bulkAction" class="form-control d-inline w-auto">
+            <option value="">Select Bulk Action</option>
+            <option value="delete">Delete Selected</option>
+            <option value="markPaid">Mark as Paid</option>
+        </select>
+        <button id="applyBulkAction" class="btn btn-danger">Apply</button>
+    </div>
+</div>
+<h2 class="mt-2">OrderList</h2>
+<div id="loader" style="display: none; text-align: center;">
+    <img src="/loading-7528_256.gif" alt="Loading Products..." style="width: 50px; height: 50px;" />
+</div>
+<table id="orderTable" class="table table-striped table-hover table-responsive cell-border ">
+    <thead>
+        <tr>
+            <th><input type="checkbox" id="selectAll" /></th>
+            <th>FullName</th>
+            <th>Address</th>
+            <th>ProductName</th>
+            <th>Amount</th>
+            <th>PaymentStatus</th>
+            <th>CreatedAt</th>
+            <th>Action</th>
+        </tr>
+    </thead>
+</table>
+@section scripts {
+    <script>
+        $(document).ready(function () {
+            
+            const table = $('#orderTable').DataTable({
+                ajax: {
+                    url: '@Url.Action("GetOrders", "Orders")',
+                    type: 'GET',
+                    dataSrc: 'data',
+                    beforeSend: function () {
+                        $('#loader').show();
+                    },
+                    complete: function () {
+                        $('#loader').hide();
+                    }
+                },
+                columns: [
+                    {
+                        data: 'orderId',
+                        render: function (data, type, row) {
+                            return `<input type="checkbox" class="orderCheckbox" value="${data}" />`;
+                        },
+                        orderable: false
+                    },
+                    { data: 'fullName' },
+                    { data: 'address' },
+                    {
+                        data: 'productNames',
+                        render: function (data) {
+                            if (data && data.trim().length > 0) {
+                                return data.length > 10
+                                    ? `<span title="${data}">${data.substring(0, 10)}...</span>`
+                                    : data;
+                            } else {
+                                console.log("productName is missing or empty:", data); // For debugging
+                                return 'No Product';  // Return a default text
+                            }
+                        }
+                    },
+                    { data: 'amount', render: $.fn.dataTable.render.number(',', '.', 2, '$') },
+                    {
+                        data: 'paymentStatus',
+                        render: function (data) {   
+                            return data === "Paid"
+                                ? '<span class="badge badge-success active">🟢 Paid</span>'
+                                : '<span class="badge badge-warning active">🟡 Pending</span>';
+                        }
+                    },
+                    {
+                        data: 'createdAt',
+                        render: function (data) {
+                            return new Date(data).toLocaleString();
+                        }
+                    },
+                    {
+                        data: 'orderId',
+                        render: function (data) {
+                            return `
+                                 <a href="/Orders/Edit/${data}" class="btn btn-primary btn-sm">Edit</a> |
+                                <a href="/Orders/Delete/${data}" class="btn btn-danger btn-sm" onclick="return confirm('Are you sure?');">Delete</a> |
+                                <a href="/Orders/DownloadInvoice/${data}" class="btn btn-secondary btn-sm">Download Invoice</a>
+                            `;
+                        }
+                    }
+                ],
+
+                paging: true,
+                searching: true,
+                ordering: true,
+                info: true
+            });
+
+            $('#selectAll').on('click', function () {
+                $('.orderCheckbox').prop('checked', this.checked);
+            });
+
+            $('#applyBulkAction').on('click', function () {
+                const action = $('#bulkAction').val();
+                const selectedIds = $('.orderCheckbox:checked')
+                    .map(function () { return $(this).val(); })
+                    .get();
+
+                if (!action) {
+                    alert('Please select a bulk action.');
+                    return;
+                }
+
+                if (selectedIds.length === 0) {
+                    alert('Please select at least one order.');
+                    return;
+                }
+
+                $.ajax({
+                    url: '@Url.Action("BulkAction", "Orders")',
+                    type: 'POST',
+                    contentType: 'application/json',
+                    data: JSON.stringify({ action, orderIds: selectedIds }),
+                    success: function (response) {
+                        alert(response.message);
+                        table.ajax.reload();
+                    },
+                    error: function () {
+                        alert('An error occurred while processing the bulk action.');
+                    }
+                });
+            });
+
+            $('#viewSummaryReport').on('click', function () {
+                $.get('@Url.Action("SummaryReport", "Orders")', function (response) {
+                    if (response && response.data) {    
+                        const summary = response.data;
+                        console.log(summary);
+
+                        const reportHtml = `
+                        <p><strong>Total Orders:</strong> ${summary.totalOrders}</p>
+                        <p><strong>Total Revenue:</strong> $${summary.totalRevenue}.00</p>
+                        <p><strong>Pending Orders:</strong> ${summary.pendingOrders}</p>
+                    `;
+
+                        $('#summaryReportContent').html(reportHtml);
+                        $('#summaryReportModal').modal('show');
+                    } else {
+                        $('#summaryReportContent').html('<p>No data available.</p>');
+                        $('#summaryReportModal').modal('show');
+                    }
+                }).fail(function () {
+                    $('#summaryReportContent').html('<p>An error occurred while loading the summary report.</p>');
+                    $('#summaryReportModal').modal('show');
+                });
+            });
+        });
+    </script>
+}

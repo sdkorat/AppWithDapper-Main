@@ -1,0 +1,76 @@
+﻿@model IEnumerable<AppWithDapper.Models.CustomerSupport>
+
+@{
+    ViewData["Title"] = "customersupport";
+}
+
+<h1>Customer Support</h1>
+
+<table id="customerSupportTable" class="table table-striped table-bordered">
+    <thead>
+        <tr>
+            <th>@Html.DisplayNameFor(model => model.Name)</th>
+            <th>@Html.DisplayNameFor(model => model.Email)</th>
+            <th>@Html.DisplayNameFor(model => model.Phone)</th>
+            <th>@Html.DisplayNameFor(model => model.Subject)</th>
+            <th>@Html.DisplayNameFor(model => model.Message)</th>
+            <th>@Html.DisplayNameFor(model => model.IsSolved)</th>
+            <th>Action</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@Html.DisplayFor(modelItem => item.Name)</td>
+                <td>@Html.DisplayFor(modelItem => item.Email)</td>
+                <td>@Html.DisplayFor(modelItem => item.Phone)</td>
+                <td>@Html.DisplayFor(modelItem => item.Subject)</td>
+                <td>@Html.DisplayFor(modelItem => item.Message)</td>
+                <td>@Html.DisplayFor(modelItem => item.IsSolved)</td>
+                <td>
+                    <button class="btn btn-primary btn-sm update-status" data-id="@item.Id" data-status="true">Solved</button>
+                    <button class="btn btn-danger btn-sm update-status" data-id="@item.Id" data-status="false">Unsolved</button>
+                </td>
+                
+            </tr>
+        }
+    </tbody>
+</table>
+
+@section Scripts {
+
+    <script>
+        $(document).ready(function () {
+            $('#customerSupportTable').DataTable({
+                "paging": true,
+                "searching": true,
+                "ordering": true,
+                "info": true,
+                "lengthChange": true
+            });
+
+            $(document).on('click', '.update-status', function () {
+                var id = $(this).data('id');
+                var isSolved = $(this).data('status');
+
+                $.ajax({
+                    url: '@Url.Action("UpdateStatus", "CustomerSupport")',
+                    type: 'POST',
+                    data: { id: id, isSolved: isSolved },
+                    success: function (response) {
+                        if (response.success) {
+                            alert('Status updated successfully!');
+                            location.reload();
+                        } else {
+                            alert('Failed to update status.');
+                        }
+                    },
+                    error: function () {
+                        alert('An error occurred while updating status.');
+                    }
+                });
+            });
+        });
+    </script>
+}

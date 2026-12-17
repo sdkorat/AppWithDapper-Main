@@ -1,0 +1,110 @@
+﻿@model IEnumerable<AppWithDapper.Models.Products>
+
+@if (!Model.Any())
+{
+    <h3 class="text-center mt-5 titleProduct">No products found for your search.</h3>
+}
+else
+{
+    <div class="container">
+        <h3 class=" text-center titleProduct">@ViewBag.category</h3>
+        <div class="row row-cols-1 row-cols-md-4 g-4 mt-2">
+            @foreach (var product in Model)
+            {
+                <div class="col">
+                    <div class="card shadow-sm border-light rounded">
+                        @if (product.FilePath == null || product.FilePath == "")
+                        {
+                            <img src="/images/default-product.jpg" loading="lazy" class="card-img-top" style="height: 250px; object-fit: cover;" alt="@product.ProductName" />
+                        }
+                        else
+                        {
+                            <img src="@product.FilePath" class="card-img-top" loading="lazy" style="height: 250px; object-fit: cover;" alt="@product.ProductName" />
+                        }
+                        <span class="badge ready-to-sell-label">Ready to Sell</span>
+
+                        <div class="card-body">
+                            <h5 class="card-title text-truncate" title="@product.ProductName">@product.ProductName</h5>
+                            <p class="card-text" style="font-family: cursive;">@product.Description.ToString()</p>
+                            <p class="card-text text-muted">@product.Price.ToString("C")</p>
+                            <button class="btn btn-primary w-100 add-to-cart" data-product-id="@product.ProductId" data-product-price="@product.Price">Add to Cart</button>
+                            <button class="btn btn-warning w-100 mt-2 save-for-later" data-product-id="@product.ProductId">Save for Later</button>
+                            <button class="btn btn-secondary w-100 mt-2" data-bs-toggle="modal" data-bs-target="#reviewModal" data-product-id="@product.ProductId">Review</button>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <div class="pagination-container">
+            <nav>
+                <ul class="pagination justify-content-center mt-4">
+                    <!-- Previous Page Button -->
+                    <li class="page-item @(ViewBag.CurrentPage == 1 ? "disabled" : "")">
+                        <a class="page-link page-button" data-page="@(ViewBag.CurrentPage - 1)" tabindex="-1">Previous</a>
+                    </li>
+
+                    <!-- First Page Button -->
+                    <li class="page-item @(ViewBag.CurrentPage == 1 ? "disabled" : "")">
+                        <a class="page-link page-button" data-page="1">First</a>
+                    </li>
+
+                    <!-- Displaying Pages with Ellipsis for Larger Page Sets -->
+                    @if (ViewBag.TotalPages <= 5)
+                    {
+                        <!-- Show all pages if there are 5 or fewer pages -->
+                        @for (int i = 1; i <= ViewBag.TotalPages; i++)
+                        {
+                            <li class="page-item @(i == ViewBag.CurrentPage ? "active" : "")">
+                                <a class="page-link page-button" data-page="@i">@i</a>
+                            </li>
+                        }
+                    }
+                    else
+                    {
+                        <!-- Show first page -->
+                        <li class="page-item @(ViewBag.CurrentPage == 1 ? "active" : "")">
+                            <a class="page-link page-button" data-page="1">1</a>
+                        </li>
+
+                        <!-- Ellipsis if current page is greater than 3 -->
+                        @if (ViewBag.CurrentPage > 3)
+                        {
+                            <li class="page-item disabled">
+                                <span class="page-link">...</span>
+                            </li>
+                        }
+
+                        <!-- Display a range of pages around the current page -->
+                        @for (int i = Math.Max(2, ViewBag.CurrentPage - 1); i <= Math.Min(ViewBag.TotalPages - 1, ViewBag.CurrentPage + 1); i++)
+                        {
+                            <li class="page-item @(i == ViewBag.CurrentPage ? "active" : "")">
+                                <a class="page-link page-button" data-page="@i">@i</a>
+                            </li>
+                        }
+
+                        <!-- Ellipsis if current page is near the last pages -->
+                        @if (ViewBag.CurrentPage < ViewBag.TotalPages - 2)
+                        {
+                            <li class="page-item disabled">
+                                <span class="page-link">...</span>
+                            </li>
+                        }
+
+                        <!-- Show last page -->
+                        <li class="page-item @(ViewBag.CurrentPage == ViewBag.TotalPages ? "active" : "")">
+                            <a class="page-link page-button" data-page="@ViewBag.TotalPages">@ViewBag.TotalPages</a>
+                        </li>
+                    }
+
+                    <!-- Next Page Button -->
+                    <li class="page-item @(ViewBag.CurrentPage == ViewBag.TotalPages ? "disabled" : "")">
+                        <a class="page-link page-button" data-page="@(ViewBag.CurrentPage + 1)">Next</a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+
+    </div>
+}
+

@@ -1,0 +1,82 @@
+﻿@model List<Products>
+
+<h2>Saved For Later</h2>
+
+@if (Model.Count == 0)
+
+{
+    <p>No items saved for later.</p>
+}
+
+else
+
+{
+    <div class="row row-cols-1 row-cols-md-4 g-4 mt-2">
+        @foreach (var product in Model)
+
+        {
+            <div class="col">
+                <div class="card shadow-sm border-light rounded">
+                    <div class="col">
+                        <div class="card shadow-sm border-light rounded">
+                            @if (product.FilePath == null || product.FilePath == "")
+                            {
+                                <img src="/images/default-product.jpg" class="card-img-top" style="height: 250px; object-fit: cover;" alt="@product.ProductName" />
+                            }
+                            else
+                            {
+                                <img src="@product.FilePath" class="card-img-top" style="height: 250px; object-fit: cover;" alt="@product.ProductName" />
+                            }
+                            <span class="badge ready-to-sell-label">Ready to Sell</span>
+
+                            <div class="card-body">
+                                <h5 class="card-title text-truncate" title="@product.ProductName">@product.ProductName</h5>
+                                <p class="card-text" style="font-family: cursive;">@product.Description.ToString()</p>
+                                <p class="card-text text-muted">@product.Price.ToString("C")</p>
+                                <button class="btn btn-primary w-100 add-to-cart" data-product-id="@product.ProductId">Add to Cart</button>
+                                <button class="btn btn-danger w-100 mt-2 remove-saved-item" data-product-id="@product.ProductId">Remove</button>
+                                <a class="btn btn-success w-100 mt-2" target="_blank"
+                                   href="https://api.whatsapp.com/send?text=@Uri.EscapeDataString($"Check out this product: {product.ProductName} at {product.Price.ToString("C")}. {product.Description} Visit here: https://localhost:7075/ProductList/Index/{product.ProductId}")">
+                                    Share on WhatsApp
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        }
+    </div>
+}
+
+@section scripts{
+    <script>
+        $(document).ready(function () {
+            $(document).on('click', '.remove-saved-item', function () {
+                var productId = $(this).data('product-id');
+                var button = $(this); 
+
+                $.ajax({
+                    url: '/ProductList/RemoveFromSavedForLater',
+                    type: 'POST',
+                    data: { productId: productId },
+                    success: function (response) {
+                        if (response.success) {
+                            button.closest('.col').remove();
+
+                            $('#saved-item-count').text(response.count);
+
+                            if (response.count === 0) {
+                                $('.row-cols-1').replaceWith('<p>No items saved for later.</p>');
+                            }
+                        }
+                    },
+                    error: function () {
+                        alert('Error removing item');
+                    }
+                });
+            });
+        });
+
+    </script>
+}
